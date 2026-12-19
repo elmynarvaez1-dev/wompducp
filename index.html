@@ -108,7 +108,8 @@ amountInput.addEventListener('input', () => {
 });
 holderInput.addEventListener('input', () => setError('card_holder', ''));
 expiryInput.addEventListener('input', () => {
-  const d = expiryInput.value.replace(/\D/g, '').slice(0, 4);
+  let d = expiryInput.value.replace(/\D/g, '').slice(0, 4);
+  if (d.length === 3 && Number(d[0]) > 1) d = ('0' + d).slice(0, 4);
   expiryInput.value = d.length > 2 ? d.slice(0, 2) + '/' + d.slice(2) : d;
   setError('card_expiry', '');
 });
@@ -153,9 +154,12 @@ function validate() {
   const brand = detectBrand(digits);
   if (!digits || !brand.lengths.includes(digits.length)) { setError('card_number', 'Número de tarjeta inválido.'); ok = false; } else setError('card_number', '');
 
-  const exp = expiryInput.value.replace(/\D/g, '');
-  const mm = Number(exp.slice(0, 2));
-  const yy = Number(exp.slice(2));
+  let exp = expiryInput.value.replace(/\D/g, '');
+  if (exp.length === 3 && Number(exp[0]) > 1) exp = '0' + exp; // ej. "1/30" -> "0130"
+  const mmTexto = exp.slice(0, 2);
+  const yyTexto = exp.slice(2);
+  const mm = Number(mmTexto);
+  const yy = Number(yyTexto);
   const now = new Date();
   const currentYY = now.getFullYear() % 100;
   const currentMM = now.getMonth() + 1;
@@ -169,7 +173,7 @@ function validate() {
   const email = emailInput.value.trim();
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { setError('email', 'Ingresá un email válido.'); ok = false; } else setError('email', '');
 
-  return ok ? { amount, holder, digits, mm, yy, cvc, email } : null;
+  return ok ? { amount, holder, digits, exp_month: mmTexto, exp_year: yyTexto, cvc, email } : null;
 }
 
 /* ---- resultado ---- */
@@ -235,8 +239,8 @@ form.addEventListener('submit', async (event) => {
         amount: values.amount,
         card_holder: values.holder,
         card_number: values.digits,
-        exp_month: values.mm,
-        exp_year: values.yy,
+        exp_month: values.exp_month,
+        exp_year: values.exp_year,
         cvc: values.cvc,
         installments: installments.value,
         email: values.email,

@@ -3,7 +3,7 @@
 Completá los datos de la tarjeta para pagar. El cobro se procesa en el servidor.
 </p> <div class="banner" id="setup-banner" hidden>
 Faltan llaves. Abrí <a href="/settings">Ajustes</a> y guardá las de Wompi.
-</div> <form class="card" id="pay-form" method="post"> <h2>Datos del pago</h2> <label for="amount">Monto</label> <input id="amount" inputmode="numeric" autocomplete="off" value="$1.500"> <p class="field-error" id="amount_error" hidden></p> <div class="card-fields"> <label for="card_holder">Nombre en la tarjeta</label> <input id="card_holder" name="card_holder" autocomplete="cc-name" placeholder="Como aparece en la tarjeta" value="Juan Perez"> <p class="field-error" id="card_holder_error" hidden></p> <label for="card_number">Número de tarjeta</label> <div class="card-number-wrap"> <input id="card_number" name="card_number" inputmode="numeric" autocomplete="cc-number" placeholder="ACCT-000003"> <span id="card_brand" class="card-brand" hidden></span> </div> <p class="field-error" id="card_number_error" hidden></p> <div class="row"> <div> <label for="card_expiry">Vence</label> <input id="card_expiry" name="card_expiry" inputmode="numeric" autocomplete="cc-exp" placeholder="MM/AA" maxlength="5"> <p class="field-error" id="card_expiry_error" hidden></p> </div> <div> <label for="cvc" id="cvc_label">CVC</label> <input id="cvc" name="cvc" inputmode="numeric" autocomplete="cc-csc" placeholder="123" maxlength="4"> <p class="field-error" id="cvc_error" hidden></p> </div> </div> </div> <label for="installments">Cuotas</label> <select id="installments"> <option>1</option> <option>2</option> <option>3</option> </select> <label for="email">Email cliente</label> <input id="email" type="email" autocomplete="email"> <p class="field-error" id="email_error" hidden></p> <button id="pay" type="submit">Pagar</button> </form> <div class="card"> <h2>Resultado</h2> <div id="result" data-debug="0"> <span class="dim">Aún no hay pago.</span> </div> </div>  </div> </body></html>
+</div> <form class="card" id="pay-form" method="post"> <h2>Datos del pago</h2> <label for="amount">Monto</label> <input id="amount" inputmode="numeric" autocomplete="off" value="$1.500"> <p class="field-error" id="amount_error" hidden></p> <div class="card-fields"> <label for="card_holder">Nombre en la tarjeta</label> <input id="card_holder" name="card_holder" autocomplete="cc-name" placeholder="Como aparece en la tarjeta" value="Juan Perez"> <p class="field-error" id="card_holder_error" hidden></p> <label for="card_number">Número de tarjeta</label> <div class="card-number-wrap"> <input id="card_number" name="card_number" inputmode="numeric" autocomplete="cc-number" placeholder="ACCT-000003"> <span id="card_brand" class="card-brand" hidden></span> </div> <p class="field-error" id="card_number_error" hidden></p> <div class="row"> <div> <label for="card_expiry">Vence</label> <input id="card_expiry" name="card_expiry" inputmode="numeric" autocomplete="cc-exp" placeholder="MM/AA" maxlength="5"> <p class="field-error" id="card_expiry_error" hidden></p> </div> <div> <label for="cvc" id="cvc_label">CVC</label> <input id="cvc" name="cvc" inputmode="numeric" autocomplete="cc-csc" placeholder="123" maxlength="4"> <p class="field-error" id="cvc_error" hidden></p> </div> </div> </div> <label for="installments">Cuotas</label> <select id="installments"> <option>1</option> <option>2</option> <option>3</option> </select> <label for="email">Email cliente</label> <input id="email" type="email" autocomplete="off"> <p class="field-error" id="email_error" hidden></p> <button id="pay" type="submit">Pagar</button> </form> <div class="card"> <h2>Resultado</h2> <div id="result" data-debug="0"> <span class="dim">Aún no hay pago.</span> </div> </div>  </div> </body></html>
 <script type="module">
 const badge = document.getElementById('env-badge');
 const banner = document.getElementById('setup-banner');
@@ -113,7 +113,14 @@ expiryInput.addEventListener('input', () => {
   setError('card_expiry', '');
 });
 cvcInput.addEventListener('input', () => setError('cvc', ''));
-emailInput.addEventListener('input', () => setError('email', ''));
+emailInput.addEventListener('input', () => {
+  setError('email', '');
+  try { localStorage.setItem('wompi_email', emailInput.value); } catch {}
+});
+try {
+  const correoGuardado = localStorage.getItem('wompi_email');
+  if (correoGuardado) emailInput.value = correoGuardado;
+} catch {}
 
 function parseAmount(raw) {
   const digits = String(raw || '').replace(/\D/g, '');

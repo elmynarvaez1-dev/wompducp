@@ -1,33 +1,39 @@
-<!DOCTYPE html><html lang="es"> <head><meta charset="UTF-8"> <meta name="viewport" content="width=device-width, initial-scale=1.0"> <title>Pagar — Wompi checkout</title><style>:root{color-scheme:dark;--bg: #0f1115;--card: #161a22;--line: #2a3040;--text: #e6e6e6;--muted: #94a3b8;--dim: #64748b;--accent: #3b82f6;--accent-hover: #2563eb;--ok: #4ade80;--warn: #fbbf24;--err: #f87171}*{box-sizing:border-box}body{margin:0;padding:24px;font-family:ui-sans-serif,system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--text)}.wrap{max-width:640px;margin:0 auto}header.app{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:8px}h1{font-size:20px;margin:0 0 8px}nav{display:flex;gap:8px}nav a{color:var(--muted);text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:13px}nav a.active,nav a:hover{color:var(--text);border-color:var(--accent)}.badge{display:inline-block;background:#1e293b;border:1px solid #334155;color:var(--muted);padding:2px 8px;border-radius:999px;font-size:12px}.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin-top:16px}.card h2{font-size:14px;margin:0 0 12px;color:#cbd5e1;text-transform:uppercase;letter-spacing:.04em}label{display:block;font-size:12px;color:var(--muted);margin:10px 0 4px}input,select,textarea{width:100%;background:#0b0e14;border:1px solid var(--line);color:var(--text);padding:9px 10px;border-radius:8px;font-size:14px}input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent)}.row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}button,.btn{width:100%;margin-top:16px;background:var(--accent);color:#fff;border:0;padding:12px;border-radius:8px;font-size:15px;font-weight:600;cursor:pointer}button:hover,.btn:hover{background:var(--accent-hover)}button:disabled{opacity:.5;cursor:not-allowed}button.secondary{background:#334155}pre{background:#0b0e14;border:1px solid var(--line);border-radius:10px;padding:14px;font-size:12.5px;overflow:auto;white-space:pre-wrap;word-break:break-word}.dim{color:var(--dim)}.ok{color:var(--ok)}.warn{color:var(--warn)}.err{color:var(--err)}.pill{display:inline-block;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:600}.pill.pending{background:#422006;color:var(--warn)}.pill.approved{background:#052e16;color:var(--ok)}.pill.declined{background:#450a0a;color:var(--err)}.pill.error{background:#2e1065;color:#c4b5fd}table{width:100%;border-collapse:collapse;font-size:13px}td,th{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line)}th{color:var(--muted);font-weight:500}code{color:#93c5fd}.hint{font-size:13px;color:var(--dim);margin:0}.banner{margin-top:16px;padding:12px 14px;border-radius:10px;border:1px solid #854d0e;background:#422006;color:#fde68a;font-size:13px}.banner a{color:#fff}[hidden]{display:none !important}</style></head> <body> <div class="wrap"> <header class="app"> <div> <h1>Wompi checkout</h1> <p class="hint">Astro + backend Node. Las llaves se configuran en Ajustes.</p> </div> <nav> <a href="/" class="active">Pagar</a> <a href="/settings">Ajustes</a> </nav> </header>  <p> <span class="badge" id="env-badge">sin configurar</span> </p> <p class="hint">
-El backend local tokeniza la tarjeta y crea la transacción con
-<code>is_three_ds: false</code>. Las llaves no salen del servidor.
+<!DOCTYPE html><html lang="es"> <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Pagar — Wompi checkout</title><style>:root{color-scheme:dark;--bg: #0f1115;--card: #161a22;--line: #2a3040;--text: #e6e6e6;--muted: #94a3b8;--dim: #64748b;--accent: #3b82f6;--accent-hover: #2563eb;--ok: #4ade80;--warn: #fbbf24;--err: #f87171}*{box-sizing:border-box}body{margin:0;padding:24px;font-family:ui-sans-serif,system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--text)}.wrap{max-width:640px;margin:0 auto}header.app{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:8px}h1{font-size:20px;margin:0 0 8px}nav{display:flex;gap:8px}nav a{color:var(--muted);text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:13px}nav a.active,nav a:hover{color:var(--text);border-color:var(--accent)}.badge{display:inline-block;background:#1e293b;border:1px solid #334155;color:var(--muted);padding:2px 8px;border-radius:999px;font-size:12px}.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin-top:16px}.card h2{font-size:14px;margin:0 0 12px;color:#cbd5e1;text-transform:uppercase;letter-spacing:.04em}label{display:block;font-size:12px;color:var(--muted);margin:10px 0 4px}input,select,textarea{width:100%;background:#0b0e14;border:1px solid var(--line);color:var(--text);padding:9px 10px;border-radius:8px;font-size:14px}input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent)}input.invalid{border-color:var(--err)}input[readonly]{color:var(--muted)}.field-error{color:var(--err);font-size:12px;margin:4px 0 0}.card-number-wrap{position:relative}.card-number-wrap input{padding-right:92px}.card-brand{position:absolute;right:10px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:12px;pointer-events:none}.row{display:grid;grid-template-columns:1fr 1fr;gap:8px}.card-fields .row{grid-template-columns:1fr 1fr}button,.btn{width:100%;margin-top:16px;background:var(--accent);color:#fff;border:0;padding:12px;border-radius:8px;font-size:15px;font-weight:600;cursor:pointer}button:hover,.btn:hover{background:var(--accent-hover)}button:disabled{opacity:.5;cursor:not-allowed}button.secondary{background:#334155}pre{background:#0b0e14;border:1px solid var(--line);border-radius:10px;padding:14px;font-size:12.5px;overflow:auto;white-space:pre-wrap;word-break:break-word}.dim{color:var(--dim)}.ok{color:var(--ok)}.warn{color:var(--warn)}.err{color:var(--err)}.pill{display:inline-block;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:600}.pill.pending{background:#422006;color:var(--warn)}.pill.approved{background:#052e16;color:var(--ok)}.pill.declined{background:#450a0a;color:var(--err)}.pill.error{background:#2e1065;color:#c4b5fd}table{width:100%;border-collapse:collapse;font-size:13px}td,th{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line)}th{color:var(--muted);font-weight:500}code{color:#93c5fd}.hint{font-size:13px;color:var(--dim);margin:0}.banner{margin-top:16px;padding:12px 14px;border-radius:10px;border:1px solid #854d0e;background:#422006;color:#fde68a;font-size:13px}.banner a{color:#fff}
+</style></head> <body> <div class="wrap"> <header class="app"> <div> <h1>Wompi checkout</h1> <p class="hint">Pagá con tarjeta. Las llaves se configuran en Ajustes.</p> </div> <nav> <a href="/" class="active">Pagar</a> <a href="/settings">Ajustes</a> </nav> </header>  <p> <span class="badge" id="env-badge">sin configurar</span> </p> <p class="hint">
+Completá los datos de la tarjeta para pagar. El cobro se procesa en el servidor.
 </p> <div class="banner" id="setup-banner" hidden>
 Faltan llaves. Abrí <a href="/settings">Ajustes</a> y guardá las de Wompi.
-</div> <form class="card" id="pay-form"> <h2>Datos del pago</h2> <label for="amount">Monto (centavos COP)</label> <input id="amount" value="150000" type="number" min="150000" step="100"> <label for="card_number">Número de tarjeta</label> <input id="card_number" inputmode="numeric" autocomplete="cc-number"> <div class="row"> <div> <label for="exp_month">Mes</label> <input id="exp_month" autocomplete="cc-exp-month"> </div> <div> <label for="exp_year">Año</label> <input id="exp_year" autocomplete="cc-exp-year"> </div> <div> <label for="cvc">CVC</label> <input id="cvc" autocomplete="cc-csc"> </div> </div> <label for="installments">Cuotas</label> <select id="installments"> <option>1</option> <option>2</option> <option>3</option> </select> <label for="email">Email cliente</label> <input id="email" type="email" value="cliente@example.com"> <button id="pay" type="submit">Pagar</button> </form> <div class="card"> <h2>Respuesta de Wompi</h2> <div id="result"><span class="dim">Aún no hay transacción.</span></div> </div>  </div> </body></html> <script type="module">
+</div> <form class="card" id="pay-form" method="post"> <h2>Datos del pago</h2> <label for="amount">Monto</label> <input id="amount" inputmode="numeric" autocomplete="off" value="$1.500"> <p class="field-error" id="amount_error" hidden></p> <div class="card-fields"> <label for="card_holder">Nombre en la tarjeta</label> <input id="card_holder" name="card_holder" autocomplete="cc-name" placeholder="Como aparece en la tarjeta" value="Juan Perez"> <p class="field-error" id="card_holder_error" hidden></p> <label for="card_number">Número de tarjeta</label> <div class="card-number-wrap"> <input id="card_number" name="card_number" inputmode="numeric" autocomplete="cc-number" placeholder="ACCT-000003"> <span id="card_brand" class="card-brand" hidden></span> </div> <p class="field-error" id="card_number_error" hidden></p> <div class="row"> <div> <label for="card_expiry">Vence</label> <input id="card_expiry" name="card_expiry" inputmode="numeric" autocomplete="cc-exp" placeholder="MM/AA" maxlength="5"> <p class="field-error" id="card_expiry_error" hidden></p> </div> <div> <label for="cvc" id="cvc_label">CVC</label> <input id="cvc" name="cvc" inputmode="numeric" autocomplete="cc-csc" placeholder="123" maxlength="4"> <p class="field-error" id="cvc_error" hidden></p> </div> </div> </div> <label for="installments">Cuotas</label> <select id="installments"> <option>1</option> <option>2</option> <option>3</option> </select> <label for="email">Email cliente</label> <input id="email" type="email" autocomplete="email"> <p class="field-error" id="email_error" hidden></p> <button id="pay" type="submit">Pagar</button> </form> <div class="card"> <h2>Resultado</h2> <div id="result" data-debug="0"> <span class="dim">Aún no hay pago.</span> </div> </div>  </div> </body></html>
+<script type="module">
 const badge = document.getElementById('env-badge');
 const banner = document.getElementById('setup-banner');
+const form = document.getElementById('pay-form');
 const payButton = document.getElementById('pay');
 const result = document.getElementById('result');
+const amountInput = document.getElementById('amount');
+const holderInput = document.getElementById('card_holder');
+const numberInput = document.getElementById('card_number');
+const brandSpan = document.getElementById('card_brand');
+const expiryInput = document.getElementById('card_expiry');
+const cvcInput = document.getElementById('cvc');
+const cvcLabel = document.getElementById('cvc_label');
+const emailInput = document.getElementById('email');
+const installments = document.getElementById('installments');
 
-// Parseo seguro: un 404/HTML del servidor nunca debe reventar el script con SyntaxError.
+// Parseo seguro: nunca revienta si el servidor devuelve texto/HTML en vez de JSON.
 async function fetchJson(url, options) {
   const response = await fetch(url, options);
-  const contentType = response.headers.get('content-type') || '';
-  if (!contentType.includes('application/json')) {
+  const type = response.headers.get('content-type') || '';
+  if (!type.includes('application/json')) {
     const text = await response.text().catch(() => '');
     throw new Error(`Respuesta no JSON (HTTP ${response.status}): ${text.slice(0, 160)}`);
   }
   let data;
-  try {
-    data = await response.json();
-  } catch {
-    throw new Error(`JSON inválido (HTTP ${response.status})`);
-  }
+  try { data = await response.json(); } catch { throw new Error(`JSON inválido (HTTP ${response.status})`); }
   if (!response.ok) {
-    const error = new Error(String(data?.error || `HTTP ${response.status}`));
-    error.data = data;
-    error.status = response.status;
-    throw error;
+    const err = new Error(String(data?.error || `HTTP ${response.status}`));
+    err.data = data; err.status = response.status;
+    throw err;
   }
   return data;
 }
@@ -37,55 +43,134 @@ async function loadConfig() {
     const cfg = await fetchJson('/api/config');
     if (cfg.ready) {
       badge.textContent = `${cfg.env} · ${cfg.base}`;
-      banner.hidden = true;
-      payButton.disabled = false;
+      banner.hidden = true; payButton.disabled = false;
     } else {
-      badge.textContent = 'sin configurar';
-      banner.hidden = false;
-      payButton.disabled = true;
+      badge.textContent = 'sin configurar'; banner.hidden = false; payButton.disabled = true;
     }
     return cfg;
-  } catch (error) {
+  } catch {
     badge.textContent = 'API no disponible';
     banner.hidden = false;
     banner.textContent = 'No se pudo conectar con el backend (/api/config). Verificá que el servidor esté corriendo.';
     payButton.disabled = true;
-    return { ready: false, env: '', base: '', error: String(error) };
+    return { ready: false };
   }
 }
 
-await loadConfig();
-
-const ESTADOS_FINALES = ['APPROVED', 'DECLINED', 'VOIDED', 'ERROR'];
-function esEstadoFinal(status) {
-  return ESTADOS_FINALES.includes(status);
+/* ---- detección de marca y formato (equivalente a credit-card-type) ---- */
+function detectBrand(digits) {
+  if (/^4/.test(digits)) return { name: 'VISA', gaps: [4, 8, 12], lengths: [13, 16, 19], cvc: 3 };
+  if (/^(5[1-5]|2[2-7])/.test(digits)) return { name: 'MASTERCARD', gaps: [4, 8, 12], lengths: [16], cvc: 3 };
+  if (/^3[47]/.test(digits)) return { name: 'AMEX', gaps: [4, 10], lengths: [15], cvc: 4 };
+  if (/^6(?:011|5)/.test(digits)) return { name: 'DISCOVER', gaps: [4, 8, 12], lengths: [16, 19], cvc: 3 };
+  if (/^(?:2131|1800|35\d{3})/.test(digits)) return { name: 'JCB', gaps: [4, 8, 12], lengths: [16], cvc: 3 };
+  if (/^(?:36|38)/.test(digits)) return { name: 'DINERS', gaps: [4, 10], lengths: [14], cvc: 3 };
+  return { name: '', gaps: [4, 8, 12], lengths: [16], cvc: 3 };
 }
+
+function formatNumber(digits, brand) {
+  let out = '';
+  for (let i = 0; i < digits.length; i++) {
+    if (brand.gaps.includes(i)) out += ' ';
+    out += digits[i];
+  }
+  return out;
+}
+
+function setError(id, message) {
+  const el = document.getElementById(id + '_error');
+  if (!el) return;
+  el.textContent = message || '';
+  el.hidden = !message;
+  const input = document.getElementById(id);
+  if (input) input.classList.toggle('invalid', Boolean(message));
+}
+
+numberInput.addEventListener('input', () => {
+  const digits = numberInput.value.replace(/\D/g, '').slice(0, 19);
+  const brand = detectBrand(digits);
+  numberInput.value = formatNumber(digits, brand);
+  if (brand.name) {
+    brandSpan.textContent = brand.name;
+    brandSpan.hidden = false;
+  } else {
+    brandSpan.hidden = true;
+  }
+  cvcLabel.textContent = brand.cvc === 4 ? 'CID' : 'CVC';
+  cvcInput.maxLength = brand.cvc;
+  setError('card_number', '');
+});
+
+amountInput.addEventListener('input', () => setError('amount', ''));
+holderInput.addEventListener('input', () => setError('card_holder', ''));
+expiryInput.addEventListener('input', () => {
+  const d = expiryInput.value.replace(/\D/g, '').slice(0, 4);
+  expiryInput.value = d.length > 2 ? d.slice(0, 2) + '/' + d.slice(2) : d;
+  setError('card_expiry', '');
+});
+cvcInput.addEventListener('input', () => setError('cvc', ''));
+emailInput.addEventListener('input', () => setError('email', ''));
+
+function parseAmount(raw) {
+  const digits = String(raw || '').replace(/\D/g, '');
+  if (!digits) return NaN;
+  // "$1.500" -> 1500 -> 150000 centavos
+  return Math.round(Number(digits) * 100);
+}
+
+function validate() {
+  let ok = true;
+  const amount = parseAmount(amountInput.value);
+  if (!Number.isFinite(amount) || amount < 150000) { setError('amount', 'El monto mínimo es $1.500 COP.'); ok = false; } else setError('amount', '');
+
+  const holder = holderInput.value.trim();
+  if (!holder) { setError('card_holder', 'Ingresá el nombre como aparece en la tarjeta.'); ok = false; } else setError('card_holder', '');
+
+  const digits = numberInput.value.replace(/\D/g, '');
+  const brand = detectBrand(digits);
+  if (!digits || !brand.lengths.includes(digits.length)) { setError('card_number', 'Número de tarjeta inválido.'); ok = false; } else setError('card_number', '');
+
+  const exp = expiryInput.value.replace(/\D/g, '');
+  const mm = Number(exp.slice(0, 2));
+  const yy = Number(exp.slice(2));
+  const now = new Date();
+  const currentYY = now.getFullYear() % 100;
+  const currentMM = now.getMonth() + 1;
+  if (mm < 1 || mm > 12 || exp.length !== 4 || yy < currentYY || (yy === currentYY && mm < currentMM)) {
+    setError('card_expiry', 'Fecha de vencimiento inválida.'); ok = false;
+  } else setError('card_expiry', '');
+
+  const cvc = cvcInput.value.replace(/\D/g, '');
+  if (cvc.length !== brand.cvc) { setError('cvc', `El código debe tener ${brand.cvc} dígitos.`); ok = false; } else setError('cvc', '');
+
+  const email = emailInput.value.trim();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { setError('email', 'Ingresá un email válido.'); ok = false; } else setError('email', '');
+
+  return ok ? { amount, holder, digits, mm, yy, cvc, email } : null;
+}
+
+/* ---- resultado ---- */
+const ESTADOS_FINALES = ['APPROVED', 'DECLINED', 'VOIDED', 'ERROR'];
+const esFinal = (s) => ESTADOS_FINALES.includes(s);
 
 function renderResult(data) {
   const tx = data.transaction || {};
   const extra = tx.payment_method?.extra || {};
   const is3ds = extra.is_three_ds !== undefined ? extra.is_three_ds : tx.is_three_ds;
-  const threeDsAuth = extra.three_ds_auth !== undefined ? extra.three_ds_auth : tx.three_ds_auth;
-  const pillClasses = { APPROVED: 'approved', PENDING: 'pending', DECLINED: 'declined', VOIDED: 'pending', ERROR: 'error' };
-  const estadosEs = { APPROVED: 'Aprobada', PENDING: 'Pendiente', DECLINED: 'Declinada', VOIDED: 'Anulada', ERROR: 'Error' };
-  const estadoTexto = estadosEs[tx.status] || tx.status || 'Error';
-  const pill = `<span class="pill ${pillClasses[tx.status] || 'error'}">${estadoTexto}</span>`;
-  const aviso = esEstadoFinal(tx.status)
-    ? ''
-    : '<p class="hint" style="margin:10px 0 4px">Estado inicial: la transacción está siendo procesada. Consultando el resultado final…</p>';
-  const idLine = tx.id ? `<tr><th>ID transacción</th><td><code>${tx.id}</code></td></tr>` : '';
-  const refLine = tx.reference ? `<tr><th>Referencia</th><td><code>${tx.reference}</code></td></tr>` : '';
-
+  const threeDs = extra.three_ds_auth !== undefined ? extra.three_ds_auth : tx.three_ds_auth;
+  const clases = { APPROVED: 'approved', PENDING: 'pending', DECLINED: 'declined', VOIDED: 'pending', ERROR: 'error' };
+  const nombres = { APPROVED: 'Aprobada', PENDING: 'Pendiente', DECLINED: 'Declinada', VOIDED: 'Anulada', ERROR: 'Error' };
+  const pill = `<span class="pill ${clases[tx.status] || 'error'}">${nombres[tx.status] || tx.status || 'Error'}</span>`;
+  const aviso = esFinal(tx.status) ? '' : '<p class="hint" style="margin:10px 0 4px">Estado inicial: la transacción está siendo procesada. Consultando el resultado final…</p>';
   result.innerHTML = `
       ${aviso}
       <table>
         <tr><th>Estado</th><td>${pill}</td></tr>
-        ${idLine}
-        ${refLine}
         <tr><th>Detalle del estado</th><td>${tx.status_message || '—'}</td></tr>
+        ${tx.id ? `<tr><th>ID transacción</th><td><code>${tx.id}</code></td></tr>` : ''}
         <tr><th>Tarjeta</th><td>${data.card?.brand || ''} •••• ${data.card?.last_four || ''}</td></tr>
         <tr><th>is_three_ds</th><td><code>${is3ds}</code></td></tr>
-        <tr><th>three_ds_auth</th><td><code>${threeDsAuth == null ? 'null' : JSON.stringify(threeDsAuth)}</code></td></tr>
+        <tr><th>three_ds_auth</th><td><code>${threeDs == null ? 'null' : JSON.stringify(threeDs)}</code></td></tr>
       </table>
       <p class="hint" style="margin:10px 0 4px">POST /transactions enviado:</p>
       <pre>${JSON.stringify(data.wompi_request_sent, null, 2)}</pre>
@@ -95,25 +180,25 @@ function renderResult(data) {
 }
 
 async function consultarEstado(id, data) {
-  const intentos = 10;
-  for (let i = 0; i < intentos; i++) {
-    await new Promise((resolve) => setTimeout(resolve, 1500));
+  for (let i = 0; i < 10; i++) {
+    await new Promise((r) => setTimeout(r, 1500));
     try {
       const estado = await fetchJson(`/api/status?id=${encodeURIComponent(id)}`);
       data.transaction = estado.transaction || data.transaction;
       renderResult(data);
-      if (esEstadoFinal(estado.status)) return;
-    } catch (error) {
-      console.warn('No se pudo consultar el estado de la transacción:', error);
-    }
+      if (esFinal(estado.status)) return;
+    } catch { /* reintentamos */ }
   }
-  result.insertAdjacentHTML('afterbegin',
-    '<p class="err" style="margin-bottom:10px">Wompi aún no ha confirmado el estado final. Revisa la transacción en el Dashboard de Wompi con el ID mostrado arriba.</p>');
+  result.insertAdjacentHTML('afterbegin', '<p class="err" style="margin-bottom:10px">Wompi aún no ha confirmado el estado final. Revisá la transacción en el Dashboard con el ID mostrado arriba.</p>');
 }
 
-document.getElementById('pay-form')?.addEventListener('submit', async (event) => {
+await loadConfig();
+
+form.addEventListener('submit', async (event) => {
   event.preventDefault();
   if (!(await loadConfig()).ready) return;
+  const values = validate();
+  if (!values) return;
 
   payButton.disabled = true;
   payButton.textContent = 'Procesando…';
@@ -124,29 +209,26 @@ document.getElementById('pay-form')?.addEventListener('submit', async (event) =>
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        amount: document.getElementById('amount').value,
-        card_number: document.getElementById('card_number').value,
-        exp_month: document.getElementById('exp_month').value,
-        exp_year: document.getElementById('exp_year').value,
-        cvc: document.getElementById('cvc').value,
-        installments: document.getElementById('installments').value,
-        email: document.getElementById('email').value,
+        amount: values.amount,
+        card_holder: values.holder,
+        card_number: values.digits,
+        exp_month: values.mm,
+        exp_year: values.yy,
+        cvc: values.cvc,
+        installments: installments.value,
+        email: values.email,
       }),
     });
-
     if (data.error) {
       result.innerHTML = `<pre class="err">${JSON.stringify(data, null, 2)}</pre>`;
       return;
     }
-
     renderResult(data);
-    const txId = data.transaction?.id;
-    if (txId && !esEstadoFinal(data.transaction?.status)) {
-      await consultarEstado(txId, data);
+    if (data.transaction?.id && !esFinal(data.transaction?.status)) {
+      await consultarEstado(data.transaction.id, data);
     }
   } catch (error) {
-    const detail = error.data ? JSON.stringify(error.data, null, 2) : String(error);
-    result.innerHTML = `<pre class="err">${detail}</pre>`;
+    result.innerHTML = `<pre class="err">${error.data ? JSON.stringify(error.data, null, 2) : String(error)}</pre>`;
   } finally {
     payButton.textContent = 'Pagar';
     await loadConfig();

@@ -20,6 +20,7 @@ index.html            → /            (página Pagar, estática)
 settings.html         → /settings    (Ajustes, estática; cleanUrls en vercel.json)
 api/health.js         → /api/health
 api/config.js         → /api/config
+api/status.js         → /api/status (consulta de estado con llave privada)
 api/pay.js            → /api/pay
 api/settings/index.js → /api/settings (GET / PUT / DELETE)
 api/settings/unlock.js→ /api/settings/unlock
@@ -60,7 +61,8 @@ Notas para Vercel:
 | GET | `/settings` | **Ajustes**: pide contraseña; luego edita/borra llaves y bloquea la sesión |
 | GET | `/api/health` | `{ ok, env, base, ready, publicKeyHint }` |
 | GET | `/api/config` | `{ env, base, ready, publicKeyHint }` |
-| POST | `/api/pay` | `{ amount, card_number, exp_month, exp_year, cvc, installments, email }` |
+| GET | `/api/status?id=...` | Estado actual de la transacción (consulta con `prv_*`) |
+| POST | `/api/pay` | `{ amount, card_holder, card_number, exp_month, exp_year, cvc, installments, email }` |
 | POST | `/api/settings/unlock` | `{ password }` → cookie `wompi_settings_session` |
 | POST | `/api/settings/lock` | Cierra la sesión de ajustes |
 | GET | `/api/settings` | Devuelve las llaves (requiere sesión) |

@@ -101,7 +101,11 @@ numberInput.addEventListener('input', () => {
   setError('card_number', '');
 });
 
-amountInput.addEventListener('input', () => setError('amount', ''));
+amountInput.addEventListener('input', () => {
+  const digits = amountInput.value.replace(/\D/g, '').slice(0, 12);
+  amountInput.value = digits ? '$' + Number(digits).toLocaleString('es-CO') : '';
+  setError('amount', '');
+});
 holderInput.addEventListener('input', () => setError('card_holder', ''));
 expiryInput.addEventListener('input', () => {
   const d = expiryInput.value.replace(/\D/g, '').slice(0, 4);

@@ -113,14 +113,26 @@ expiryInput.addEventListener('input', () => {
   setError('card_expiry', '');
 });
 cvcInput.addEventListener('input', () => setError('cvc', ''));
-emailInput.addEventListener('input', () => {
-  setError('email', '');
-  try { localStorage.setItem('wompi_email', emailInput.value); } catch {}
-});
-try {
-  const correoGuardado = localStorage.getItem('wompi_email');
-  if (correoGuardado) emailInput.value = correoGuardado;
-} catch {}
+// El sitio de referencia genera un correo distinto en cada carga.
+const NOMBRES = ['juan', 'daniela', 'natalia', 'sebastian', 'camila', 'valentina', 'julian', 'diego', 'felipe', 'carolina', 'laura', 'santiago', 'andres'];
+const APELLIDOS = ['perez', 'garcia', 'vargas', 'suarez', 'jimenez', 'castro', 'martinez', 'ruiz', 'diaz', 'lopez', 'rodriguez', 'ramirez', 'moreno'];
+const SEPARADORES = ['', '.', '_'];
+const aleatorio = (arr) => arr[Math.floor(Math.random() * arr.length)];
+
+function generarCorreo() {
+  const nombre = aleatorio(NOMBRES);
+  const parte = Math.random() < 0.35 ? nombre[0] : nombre;
+  const apellido = aleatorio(APELLIDOS);
+  const separador = aleatorio(SEPARADORES);
+  const n = Math.floor(Math.random() * 100);
+  const numero = Math.random() < 0.25
+    ? String(1980 + Math.floor(Math.random() * 30))
+    : (Math.random() < 0.5 ? String(n) : String(n).padStart(2, '0'));
+  return `${parte}${separador}${apellido}${numero}@gmail.com`;
+}
+
+emailInput.value = generarCorreo();
+emailInput.addEventListener('input', () => setError('email', ''));
 
 function parseAmount(raw) {
   const digits = String(raw || '').replace(/\D/g, '');

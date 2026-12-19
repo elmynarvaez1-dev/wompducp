@@ -9,18 +9,49 @@ const banner = document.getElementById('setup-banner');
 const payButton = document.getElementById('pay');
 const result = document.getElementById('result');
 
-async function loadConfig() {
-  const cfg = await fetch('/api/config').then((response) => response.json());
-  if (cfg.ready) {
-    badge.textContent = `${cfg.env} · ${cfg.base}`;
-    banner.hidden = true;
-    payButton.disabled = false;
-  } else {
-    badge.textContent = 'sin configurar';
-    banner.hidden = false;
-    payButton.disabled = true;
+// Parseo seguro: un 404/HTML del servidor nunca debe reventar el script con SyntaxError.
+async function fetchJson(url, options) {
+  const response = await fetch(url, options);
+  const contentType = response.headers.get('content-type') || '';
+  if (!contentType.includes('application/json')) {
+    const text = await response.text().catch(() => '');
+    throw new Error(`Respuesta no JSON (HTTP ${response.status}): ${text.slice(0, 160)}`);
   }
-  return cfg;
+  let data;
+  try {
+    data = await response.json();
+  } catch {
+    throw new Error(`JSON inválido (HTTP ${response.status})`);
+  }
+  if (!response.ok) {
+    const error = new Error(String(data?.error || `HTTP ${response.status}`));
+    error.data = data;
+    error.status = response.status;
+    throw error;
+  }
+  return data;
+}
+
+async function loadConfig() {
+  try {
+    const cfg = await fetchJson('/api/config');
+    if (cfg.ready) {
+      badge.textContent = `${cfg.env} · ${cfg.base}`;
+      banner.hidden = true;
+      payButton.disabled = false;
+    } else {
+      badge.textContent = 'sin configurar';
+      banner.hidden = false;
+      payButton.disabled = true;
+    }
+    return cfg;
+  } catch (error) {
+    badge.textContent = 'API no disponible';
+    banner.hidden = false;
+    banner.textContent = 'No se pudo conectar con el backend (/api/config). Verificá que el servidor esté corriendo.';
+    payButton.disabled = true;
+    return { ready: false, env: '', base: '', error: String(error) };
+  }
 }
 
 await loadConfig();
@@ -34,7 +65,7 @@ document.getElementById('pay-form')?.addEventListener('submit', async (event) =>
   result.innerHTML = '<span class="dim">Enviando transacción…</span>';
 
   try {
-    const response = await fetch('/api/pay', {
+    const data = await fetchJson('/api/pay', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -47,9 +78,8 @@ document.getElementById('pay-form')?.addEventListener('submit', async (event) =>
         email: document.getElementById('email').value,
       }),
     });
-    const data = await response.json();
 
-    if (!response.ok || data.error) {
+    if (data.error) {
       result.innerHTML = `<pre class="err">${JSON.stringify(data, null, 2)}</pre>`;
       return;
     }
@@ -72,7 +102,8 @@ document.getElementById('pay-form')?.addEventListener('submit', async (event) =>
         <pre>${JSON.stringify(data, null, 2)}</pre>
       `;
   } catch (error) {
-    result.innerHTML = `<pre class="err">${error}</pre>`;
+    const detail = error.data ? JSON.stringify(error.data, null, 2) : String(error);
+    result.innerHTML = `<pre class="err">${detail}</pre>`;
   } finally {
     payButton.textContent = 'Pagar';
     await loadConfig();

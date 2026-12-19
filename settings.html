@@ -4,86 +4,113 @@ const settingsForm = document.getElementById('settings-form');
 const unlockStatus = document.getElementById('unlock-status');
 const status = document.getElementById('status');
 
+// Parseo seguro: un 404/HTML del servidor nunca debe reventar el script con SyntaxError.
+async function fetchJson(url, options) {
+  const response = await fetch(url, options);
+  const contentType = response.headers.get('content-type') || '';
+  if (!contentType.includes('application/json')) {
+    const text = await response.text().catch(() => '');
+    throw new Error(`Respuesta no JSON (HTTP ${response.status}): ${text.slice(0, 160)}`);
+  }
+  let data;
+  try {
+    data = await response.json();
+  } catch {
+    throw new Error(`JSON inválido (HTTP ${response.status})`);
+  }
+  if (!response.ok) {
+    const error = new Error(String(data?.error || `HTTP ${response.status}`));
+    error.data = data;
+    error.status = response.status;
+    throw error;
+  }
+  return data;
+}
+
 unlockForm.addEventListener('submit', async (event) => {
   event.preventDefault();
   const password = document.getElementById('password').value;
-  const response = await fetch('/api/settings/unlock', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ password }),
-  });
-  const data = await response.json();
-  if (!response.ok) {
+  try {
+    await fetchJson('/api/settings/unlock', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ password }),
+    });
+    window.location.reload();
+  } catch (error) {
     unlockStatus.className = 'err';
-    unlockStatus.textContent = data.error || 'No se pudo entrar.';
-    return;
+    unlockStatus.textContent = error.data?.error || String(error);
   }
-  window.location.reload();
 });
 
 async function loadSession() {
-  const response = await fetch('/api/settings');
-  if (!response.ok) {
+  try {
+    const cfg = await fetchJson('/api/settings');
+    unlockForm.hidden = true;
+    settingsForm.hidden = false;
+
+    document.getElementById('env').value = cfg.env || 'sandbox';
+    document.getElementById('publicKey').value = cfg.publicKey || '';
+    document.getElementById('privateKey').value = cfg.privateKey || '';
+    document.getElementById('integritySecret').value = cfg.integritySecret || '';
+    document.getElementById('eventsSecret').value = cfg.eventsSecret || '';
+  } catch (error) {
     settingsForm.hidden = true;
     unlockForm.hidden = false;
-    return;
+    if (error.status !== 401) {
+      unlockStatus.className = 'err';
+      unlockStatus.textContent = `No se pudo cargar Ajustes: ${String(error)}`;
+    }
   }
-  const cfg = await response.json();
-  unlockForm.hidden = true;
-  settingsForm.hidden = false;
-
-  document.getElementById('env').value = cfg.env || 'sandbox';
-  document.getElementById('publicKey').value = cfg.publicKey || '';
-  document.getElementById('privateKey').value = cfg.privateKey || '';
-  document.getElementById('integritySecret').value = cfg.integritySecret || '';
-  document.getElementById('eventsSecret').value = cfg.eventsSecret || '';
 }
 
 settingsForm.addEventListener('submit', async (event) => {
   event.preventDefault();
-  const response = await fetch('/api/settings', {
-    method: 'PUT',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      env: document.getElementById('env').value,
-      publicKey: document.getElementById('publicKey').value.trim(),
-      privateKey: document.getElementById('privateKey').value.trim(),
-      integritySecret: document.getElementById('integritySecret').value.trim(),
-      eventsSecret: document.getElementById('eventsSecret').value.trim(),
-    }),
-  });
-  const data = await response.json();
-  if (!response.ok) {
+  try {
+    const data = await fetchJson('/api/settings', {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        env: document.getElementById('env').value,
+        publicKey: document.getElementById('publicKey').value.trim(),
+        privateKey: document.getElementById('privateKey').value.trim(),
+        integritySecret: document.getElementById('integritySecret').value.trim(),
+        eventsSecret: document.getElementById('eventsSecret').value.trim(),
+      }),
+    });
+    status.className = 'ok';
+    status.textContent = data.message || 'Ajustes guardados.';
+  } catch (error) {
     status.className = 'err';
-    status.textContent = data.error || 'No se pudieron guardar los ajustes.';
-    return;
+    status.textContent = error.data?.error || String(error);
   }
-  status.className = 'ok';
-  status.textContent = data.message;
 });
 
 document.getElementById('clear')?.addEventListener('click', async () => {
-  const response = await fetch('/api/settings', {
-    method: 'DELETE',
-    headers: { 'Content-Type': 'application/json' },
-  });
-  const data = await response.json().catch(() => ({}));
-  if (!response.ok) {
+  try {
+    await fetchJson('/api/settings', {
+      method: 'DELETE',
+      headers: { 'Content-Type': 'application/json' },
+    });
+    settingsForm.reset();
+    document.getElementById('env').value = 'sandbox';
+    status.className = 'warn';
+    status.textContent = 'Ajustes borrados.';
+  } catch (error) {
     status.className = 'err';
-    status.textContent = data.error || 'No se pudieron borrar los ajustes.';
-    return;
+    status.textContent = error.data?.error || String(error);
   }
-  settingsForm.reset();
-  document.getElementById('env').value = 'sandbox';
-  status.className = 'warn';
-  status.textContent = 'Ajustes borrados.';
 });
 
 document.getElementById('lock')?.addEventListener('click', async () => {
-  await fetch('/api/settings/lock', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-  });
+  try {
+    await fetchJson('/api/settings/lock', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+    });
+  } catch {
+    // Igualmente recargamos para reflejar el estado de la sesión.
+  }
   window.location.reload();
 });
 

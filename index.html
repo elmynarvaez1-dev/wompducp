@@ -56,6 +56,61 @@ async function loadConfig() {
 
 await loadConfig();
 
+const ESTADOS_FINALES = ['APPROVED', 'DECLINED', 'VOIDED', 'ERROR'];
+function esEstadoFinal(status) {
+  return ESTADOS_FINALES.includes(status);
+}
+
+function renderResult(data) {
+  const tx = data.transaction || {};
+  const extra = tx.payment_method?.extra || {};
+  const is3ds = extra.is_three_ds !== undefined ? extra.is_three_ds : tx.is_three_ds;
+  const threeDsAuth = extra.three_ds_auth !== undefined ? extra.three_ds_auth : tx.three_ds_auth;
+  const pillClasses = { APPROVED: 'approved', PENDING: 'pending', DECLINED: 'declined', VOIDED: 'pending', ERROR: 'error' };
+  const estadosEs = { APPROVED: 'Aprobada', PENDING: 'Pendiente', DECLINED: 'Declinada', VOIDED: 'Anulada', ERROR: 'Error' };
+  const estadoTexto = estadosEs[tx.status] || tx.status || 'Error';
+  const pill = `<span class="pill ${pillClasses[tx.status] || 'error'}">${estadoTexto}</span>`;
+  const aviso = esEstadoFinal(tx.status)
+    ? ''
+    : '<p class="hint" style="margin:10px 0 4px">Estado inicial: la transacción está siendo procesada. Consultando el resultado final…</p>';
+  const idLine = tx.id ? `<tr><th>ID transacción</th><td><code>${tx.id}</code></td></tr>` : '';
+  const refLine = tx.reference ? `<tr><th>Referencia</th><td><code>${tx.reference}</code></td></tr>` : '';
+
+  result.innerHTML = `
+      ${aviso}
+      <table>
+        <tr><th>Estado</th><td>${pill}</td></tr>
+        ${idLine}
+        ${refLine}
+        <tr><th>Detalle del estado</th><td>${tx.status_message || '—'}</td></tr>
+        <tr><th>Tarjeta</th><td>${data.card?.brand || ''} •••• ${data.card?.last_four || ''}</td></tr>
+        <tr><th>is_three_ds</th><td><code>${is3ds}</code></td></tr>
+        <tr><th>three_ds_auth</th><td><code>${threeDsAuth == null ? 'null' : JSON.stringify(threeDsAuth)}</code></td></tr>
+      </table>
+      <p class="hint" style="margin:10px 0 4px">POST /transactions enviado:</p>
+      <pre>${JSON.stringify(data.wompi_request_sent, null, 2)}</pre>
+      <p class="hint" style="margin:10px 0 4px">Respuesta completa:</p>
+      <pre>${JSON.stringify(data, null, 2)}</pre>
+    `;
+}
+
+async function consultarEstado(id, data) {
+  const intentos = 10;
+  for (let i = 0; i < intentos; i++) {
+    await new Promise((resolve) => setTimeout(resolve, 1500));
+    try {
+      const estado = await fetchJson(`/api/status?id=${encodeURIComponent(id)}`);
+      data.transaction = estado.transaction || data.transaction;
+      renderResult(data);
+      if (esEstadoFinal(estado.status)) return;
+    } catch (error) {
+      console.warn('No se pudo consultar el estado de la transacción:', error);
+    }
+  }
+  result.insertAdjacentHTML('afterbegin',
+    '<p class="err" style="margin-bottom:10px">Wompi aún no ha confirmado el estado final. Revisa la transacción en el Dashboard de Wompi con el ID mostrado arriba.</p>');
+}
+
 document.getElementById('pay-form')?.addEventListener('submit', async (event) => {
   event.preventDefault();
   if (!(await loadConfig()).ready) return;
@@ -84,23 +139,11 @@ document.getElementById('pay-form')?.addEventListener('submit', async (event) =>
       return;
     }
 
-    const tx = data.transaction || {};
-    const pillClasses = { APPROVED: 'approved', PENDING: 'pending', DECLINED: 'declined', ERROR: 'error' };
-    const pill = `<span class="pill ${pillClasses[tx.status] || 'error'}">${tx.status || 'ERROR'}</span>`;
-
-    result.innerHTML = `
-        <table>
-          <tr><th>Estado</th><td>${pill}</td></tr>
-          <tr><th>status_message</th><td>${tx.status_message || '—'}</td></tr>
-          <tr><th>Tarjeta</th><td>${data.card?.brand || ''} •••• ${data.card?.last_four || ''}</td></tr>
-          <tr><th>is_three_ds</th><td><code>${tx.is_three_ds}</code></td></tr>
-          <tr><th>three_ds_auth</th><td><code>${tx.three_ds_auth == null ? 'null' : JSON.stringify(tx.three_ds_auth)}</code></td></tr>
-        </table>
-        <p class="hint" style="margin:10px 0 4px">POST /transactions enviado:</p>
-        <pre>${JSON.stringify(data.wompi_request_sent, null, 2)}</pre>
-        <p class="hint" style="margin:10px 0 4px">Respuesta completa:</p>
-        <pre>${JSON.stringify(data, null, 2)}</pre>
-      `;
+    renderResult(data);
+    const txId = data.transaction?.id;
+    if (txId && !esEstadoFinal(data.transaction?.status)) {
+      await consultarEstado(txId, data);
+    }
   } catch (error) {
     const detail = error.data ? JSON.stringify(error.data, null, 2) : String(error);
     result.innerHTML = `<pre class="err">${detail}</pre>`;

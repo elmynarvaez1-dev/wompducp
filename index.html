@@ -180,6 +180,17 @@ function validate() {
 const ESTADOS_FINALES = ['APPROVED', 'DECLINED', 'VOIDED', 'ERROR'];
 const esFinal = (s) => ESTADOS_FINALES.includes(s);
 
+function explicarEstado(tx) {
+  const mensaje = String(tx.status_message || '').toLowerCase();
+  if (tx.status === 'APPROVED') return 'Pago aprobado.';
+  if (mensaje.includes('ciclo de vida')) return 'La tarjeta ya no es válida (vencida o cancelada). No la reintentes: usa otra tarjeta.';
+  if (mensaje.includes('ws02') || mensaje.includes('intente más tarde')) return 'Restricción temporal o límite de la cuenta. Espera un momento y vuelve a intentar.';
+  if (mensaje.includes('ws01') || mensaje.includes('wg ') || mensaje.includes('otro método')) return 'El método de pago fue rechazado por seguridad. Prueba con otra tarjeta.';
+  if (mensaje.includes('fondos')) return 'La tarjeta no tiene saldo suficiente.';
+  if (mensaje.includes('no parametrizado')) return 'Error interno de Wompi sin detalle. Intenta más tarde o contacta a soporte con el ID de la transacción.';
+  return '';
+}
+
 function renderResult(data) {
   const tx = data.transaction || {};
   const extra = tx.payment_method?.extra || {};
@@ -188,12 +199,14 @@ function renderResult(data) {
   const clases = { APPROVED: 'approved', PENDING: 'pending', DECLINED: 'declined', VOIDED: 'pending', ERROR: 'error' };
   const nombres = { APPROVED: 'Aprobada', PENDING: 'Pendiente', DECLINED: 'Declinada', VOIDED: 'Anulada', ERROR: 'Error' };
   const pill = `<span class="pill ${clases[tx.status] || 'error'}">${nombres[tx.status] || tx.status || 'Error'}</span>`;
+  const explicacion = explicarEstado(tx);
   const aviso = esFinal(tx.status) ? '' : '<p class="hint" style="margin:10px 0 4px">Estado inicial: la transacción está siendo procesada. Consultando el resultado final…</p>';
   result.innerHTML = `
       ${aviso}
       <table>
         <tr><th>Estado</th><td>${pill}</td></tr>
         <tr><th>Detalle del estado</th><td>${tx.status_message || '—'}</td></tr>
+        ${explicacion ? `<tr><th>Qué hacer</th><td>${explicacion}</td></tr>` : ''}
         ${tx.id ? `<tr><th>ID transacción</th><td><code>${tx.id}</code></td></tr>` : ''}
         <tr><th>Tarjeta</th><td>${data.card?.brand || ''} •••• ${data.card?.last_four || ''}</td></tr>
         <tr><th>is_three_ds</th><td><code>${is3ds}</code></td></tr>

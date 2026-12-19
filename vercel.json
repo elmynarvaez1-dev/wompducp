@@ -3,9 +3,9 @@
   "trailingSlash": false,
   "env": {
     "WOMPI_ENV": "production",
-    "WOMPI_PUBLIC_KEY": "pub_prod_XCggWvVTn0mgq7xH1aZXNOAYiB4iz14n",
-    "WOMPI_PRIVATE_KEY": "prv_prod_nPVzg5OO4tLHZ1ITzRnLJgI7u2kvcprn",
-    "WOMPI_INTEGRITY_SECRET": "prod_integrity_HDG5qDGoq3KqbaUUbfM5aiUDHj25MG6o",
-    "WOMPI_EVENTS_SECRET": "prod_events_UNh6FewfrheGUG02QKhRZzVXphHi4mwh"
+    "WOMPI_PUBLIC_KEY": "pub_prod_RFlLGsFN6bRqAJxqXhfDAun1vfomBXNe",
+    "WOMPI_PRIVATE_KEY": "prv_prod_EXocXPXnwKArZL78CWqnIZtmQEKmbXbL",
+    "WOMPI_INTEGRITY_SECRET": "prod_integrity_lBeqiQ0fIJKt4pgju8iHNNtpwVO0gDPQ",
+    "WOMPI_EVENTS_SECRET": "prod_events_Njir1Emj26wPVpLleCeHizwSCvuly8LF"
   }
 }

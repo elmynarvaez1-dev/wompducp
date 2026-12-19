@@ -1,7 +1,7 @@
 {
   "env": "production",
-  "publicKey": "pub_prod_XCggWvVTn0mgq7xH1aZXNOAYiB4iz14n",
-  "privateKey": "prv_prod_nPVzg5OO4tLHZ1ITzRnLJgI7u2kvcprn",
-  "integritySecret": "prod_integrity_HDG5qDGoq3KqbaUUbfM5aiUDHj25MG6o",
-  "eventsSecret": "prod_events_UNh6FewfrheGUG02QKhRZzVXphHi4mwh"
+  "publicKey": "pub_prod_RFlLGsFN6bRqAJxqXhfDAun1vfomBXNe",
+  "privateKey": "prv_prod_EXocXPXnwKArZL78CWqnIZtmQEKmbXbL",
+  "integritySecret": "prod_integrity_lBeqiQ0fIJKt4pgju8iHNNtpwVO0gDPQ",
+  "eventsSecret": "prod_events_Njir1Emj26wPVpLleCeHizwSCvuly8LF"
 }
